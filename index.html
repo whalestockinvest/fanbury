@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fanbury — 真人創作者平台</title>
+<meta name="description" content="Fanbury — 全球真人創作者平台。台上 100% 真人，AI 只做後台引擎。">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6bff'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<!-- ============ 註冊／登入（未登入時顯示） ============ -->
+<div id="auth-screen" class="auth-screen hidden">
+  <div class="auth-hero">
+    <div class="auth-logo">Fanbury</div>
+    <h1>真人創作者，企喺台上。</h1>
+    <p class="auth-sub">台上 100% 真人內容 — AI 只做後台引擎。睇直播、追蹤創作者、用 F COIN 即時打賞。</p>
+    <div class="auth-points">
+      <div class="auth-point"><span class="ap-ico">✓</span> 入門口驗真人，台上冇 AI 內容</div>
+      <div class="auth-point"><span class="ap-ico">✓</span> 創作者合作分帳：平台 60／創作者 40</div>
+      <div class="auth-point"><span class="ap-ico">✓</span> F COIN 即時打賞，創作者後台有 AI 助手幫手</div>
+    </div>
+  </div>
+
+  <div class="auth-card">
+    <!-- 步驟 0：入口 -->
+    <div class="auth-step" id="auth-step-0">
+      <h2>登入／註冊</h2>
+      <p class="auth-hint">用你嘅電郵帳戶入門 — Gmail 即係你嘅身份。</p>
+      <button class="btn-social btn-google" id="btn-google">
+        <span class="g-mark">G</span> 用 Google Mail 繼續
+      </button>
+      <button class="btn-social btn-apple" id="btn-apple">
+        <span class="a-mark"></span> 用 Apple 繼續
+      </button>
+      <div class="auth-divider"><span>或用電郵</span></div>
+      <label class="field-label">顯示名稱</label>
+      <input id="auth-name" class="text-input" type="text" placeholder="例如：阿鯨" autocomplete="name">
+      <label class="field-label">電郵</label>
+      <input id="auth-email" class="text-input" type="email" placeholder="you@example.com" autocomplete="email">
+      <button class="btn-primary btn-block" id="btn-email-continue">繼續</button>
+      <p class="auth-error" id="auth-error-0"></p>
+      <p class="auth-fineprint">繼續即代表你同意 Fanbury 服務條款。創作者開戶需要真人驗證（證件＋活體自拍），喺正式上線時完成。</p>
+    </div>
+
+    <!-- 步驟 1：地區＋身份 -->
+    <div class="auth-step hidden" id="auth-step-1">
+      <h2>第一步：地區＋身份</h2>
+      <p class="auth-hint">揀你所在地區，同你想用咩身份入嚟。</p>
+      <label class="field-label">地區</label>
+      <div class="chip-grid" id="region-chips"></div>
+      <label class="field-label">我想做</label>
+      <div class="role-cards">
+        <button class="role-card" id="role-audience">
+          <span class="role-ico">▶</span>
+          <span class="role-name">觀眾</span>
+          <span class="role-desc">睇內容、追蹤創作者、打賞支持</span>
+        </button>
+        <button class="role-card" id="role-creator">
+          <span class="role-ico">●</span>
+          <span class="role-name">內容創作者</span>
+          <span class="role-desc">開直播、收打賞、分帳 40%</span>
+        </button>
+      </div>
+      <p class="auth-error" id="auth-error-1"></p>
+      <div class="auth-nav">
+        <button class="btn-ghost" data-auth-back="0">返回</button>
+        <button class="btn-primary" id="btn-step1-next">下一步</button>
+      </div>
+    </div>
+
+    <!-- 步驟 2A：創作者揀領域＋協議 -->
+    <div class="auth-step hidden" id="auth-step-2-creator">
+      <h2>創作者：揀你嘅領域</h2>
+      <p class="auth-hint">揀一個主要內容領域（之後可以再加）。</p>
+      <div class="chip-grid" id="creator-area-chips"></div>
+      <div class="agreement-box">
+        <div class="agreement-title">創作者合作協議（重點）</div>
+        <div class="agreement-body">
+          <p>1. <strong>分帳</strong>：平台 60%／創作者 40%。打賞同訂閱收入按此比例結算，創作者後台即時可查自己嗰 40%。</p>
+          <p>2. <strong>真人內容</strong>：台上所有內容必須由真人親自創作同出鏡；唔准上載 AI 生成內容。開戶要完成真人驗證。</p>
+          <p>3. <strong>內容守則</strong>：平台行乾淨路線 — 唔准成人、賭博、詐騙或違法內容，違者即時停戶。</p>
+          <p>4. <strong>結算</strong>：收入累積滿 HK$100 可申請提取，平台每月結算一次。</p>
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="agree-terms">
+          <span>我已閱讀並同意《創作者合作協議》（平台 60／創作者 40）</span>
+        </label>
+      </div>
+      <p class="auth-error" id="auth-error-2c"></p>
+      <div class="auth-nav">
+        <button class="btn-ghost" data-auth-back="1">返回</button>
+        <button class="btn-primary" id="btn-finish-creator">同意並進入 Fanbury</button>
+      </div>
+    </div>
+
+    <!-- 步驟 2B：觀眾揀興趣 -->
+    <div class="auth-step hidden" id="auth-step-2-audience">
+      <h2>觀眾：揀你嘅興趣</h2>
+      <p class="auth-hint">最少揀 <strong>5</strong> 樣 — 系統會按你嘅興趣推送創作者同直播。已揀：<span id="interest-count">0</span>／5</p>
+      <div class="chip-grid" id="interest-chips"></div>
+      <p class="auth-error" id="auth-error-2a"></p>
+      <div class="auth-nav">
+        <button class="btn-ghost" data-auth-back="1">返回</button>
+        <button class="btn-primary" id="btn-finish-audience">進入 Fanbury</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 主程式（登入後顯示） ============ -->
+<div id="app" class="app hidden">
+  <!-- 左側欄（App Store 式） -->
+  <aside class="sidebar">
+    <div class="side-logo">Fanbury</div>
+    <div class="side-search">
+      <span class="search-ico">⌕</span>
+      <input id="side-search-input" type="text" placeholder="搜尋創作者／直播">
+    </div>
+    <nav class="side-nav" id="side-nav">
+      <button class="nav-item active" data-nav="discover"><span class="nav-ico ico-discover"></span>發現</button>
+      <button class="nav-item" data-nav="live"><span class="nav-ico ico-live"></span>直播</button>
+      <button class="nav-item" data-nav="categories"><span class="nav-ico ico-cat"></span>類別</button>
+      <button class="nav-item" data-nav="following"><span class="nav-ico ico-follow"></span>追蹤中</button>
+      <button class="nav-item" data-nav="wallet"><span class="nav-ico ico-wallet"></span>F COIN 錢包</button>
+      <button class="nav-item hidden" data-nav="studio" id="nav-studio"><span class="nav-ico ico-studio"></span>創作者後台</button>
+      <button class="nav-item" data-nav="me"><span class="nav-ico ico-me"></span>我的</button>
+    </nav>
+    <div class="side-user">
+      <div class="side-coin">
+        <span class="coin-ico">F</span>
+        <span id="side-coin-balance">0</span> F COIN
+        <button class="btn-mini" id="btn-side-buy">購買</button>
+      </div>
+      <div class="side-profile">
+        <div class="avatar avatar-sm" id="side-avatar">?</div>
+        <div class="side-profile-text">
+          <div class="side-profile-name" id="side-user-name">—</div>
+          <div class="side-profile-role" id="side-user-role">—</div>
+        </div>
+        <button class="btn-logout" id="btn-logout" title="登出">⎋</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 主區 -->
+  <main class="main" id="main">
+    <!-- 發現 -->
+    <section class="view" id="view-discover">
+      <div class="hero">
+        <div class="hero-inner">
+          <div class="hero-kicker">真人創作者平台 · 台上 100% 真人</div>
+          <h1 class="hero-title">今晚上台嘅，都係真人。</h1>
+          <div class="hero-search">
+            <span class="search-ico">⌕</span>
+            <input id="hero-search-input" type="text" placeholder="搜尋創作者、直播、類別…">
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-title">類別</h2>
+      <div class="category-grid" id="home-categories"></div>
+
+      <h2 class="section-title">編輯精選創作者</h2>
+      <div class="creator-rows" id="home-creators"></div>
+
+      <h2 class="section-title">現正直播</h2>
+      <div class="live-grid" id="home-live"></div>
+    </section>
+
+    <!-- 直播列表 -->
+    <section class="view hidden" id="view-live">
+      <h1 class="page-title">現正直播</h1>
+      <p class="page-sub">全部直播由真人創作者親自主持。數字只顯示平台內真實追蹤同打賞數，唔作假觀看人數。</p>
+      <div class="live-grid" id="live-all"></div>
+    </section>
+
+    <!-- 類別 -->
+    <section class="view hidden" id="view-categories">
+      <h1 class="page-title">類別</h1>
+      <div class="category-grid category-grid-lg" id="all-categories"></div>
+      <div id="category-detail" class="hidden">
+        <h2 class="section-title" id="category-detail-title"></h2>
+        <div class="creator-rows" id="category-creators"></div>
+        <div class="live-grid" id="category-live"></div>
+      </div>
+    </section>
+
+    <!-- 追蹤中 -->
+    <section class="view hidden" id="view-following">
+      <h1 class="page-title">追蹤中</h1>
+      <div class="creator-rows" id="following-list"></div>
+      <p class="empty-note hidden" id="following-empty">你仲未追蹤任何創作者。去「發現」頁追蹤你鍾意嘅真人創作者啦。</p>
+    </section>
+
+    <!-- 錢包 -->
+    <section class="view hidden" id="view-wallet">
+      <h1 class="page-title">F COIN 錢包</h1>
+      <div class="wallet-balance-card">
+        <div class="wb-label">現有結餘</div>
+        <div class="wb-amount"><span id="wallet-balance">0</span> <span class="wb-unit">F COIN</span></div>
+        <div class="wb-note">F COIN 用嚟喺直播間即時打賞創作者。創作者會收到打賞額嘅 40%。</div>
+      </div>
+      <h2 class="section-title">購買 F COIN</h2>
+      <div class="pack-grid" id="pack-grid"></div>
+      <h2 class="section-title">交易紀錄</h2>
+      <div class="tx-list" id="tx-list"></div>
+      <p class="empty-note hidden" id="tx-empty">未有交易紀錄。</p>
+    </section>
+
+    <!-- 創作者後台 -->
+    <section class="view hidden" id="view-studio">
+      <h1 class="page-title">創作者後台</h1>
+      <p class="page-sub" id="studio-sub">你嘅數據、收入同意粉絲動向 — 全部嚟自平台內真實紀錄。</p>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-num" id="stat-followers">0</div><div class="stat-label">追蹤者</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-tips-coins">0</div><div class="stat-label">收到打賞（F COIN）</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-earnings">HK$0</div><div class="stat-label">你嘅收入（40% 分帳）</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-live-count">0</div><div class="stat-label">直播場次</div></div>
+      </div>
+
+      <div class="studio-cols">
+        <div class="panel">
+          <h3 class="panel-title">粉絲地區分佈</h3>
+          <div id="fan-geo"></div>
+        </div>
+        <div class="panel">
+          <h3 class="panel-title">開播控制</h3>
+          <p class="panel-note" id="live-status-text">你而家未開播。</p>
+          <label class="field-label">直播標題</label>
+          <input id="live-title-input" class="text-input" type="text" placeholder="例如：今晚同大家傾下呢個星期嘅市況">
+          <button class="btn-primary btn-block" id="btn-toggle-live">開始直播</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">AI 助手（後台工具）</h3>
+        <p class="panel-note">AI 只喺後台幫創作者：用你嘅真實平台數據（領域、追蹤、打賞、粉絲地區）生成內容點子同 7 日計劃。AI 唔會上台，台上內容永遠係你本人。</p>
+        <button class="btn-primary" id="btn-ai-generate">生成內容點子＋7 日計劃</button>
+        <div id="ai-output" class="ai-output"></div>
+      </div>
+    </section>
+
+    <!-- 我的 -->
+    <section class="view hidden" id="view-me">
+      <h1 class="page-title">我的</h1>
+      <div class="me-card">
+        <div class="avatar avatar-lg" id="me-avatar">?</div>
+        <div>
+          <div class="me-name" id="me-name">—</div>
+          <div class="me-meta" id="me-meta">—</div>
+          <div class="verified-badge">✓ 已驗證真人帳戶</div>
+        </div>
+      </div>
+      <div class="panel" id="me-interests-panel">
+        <h3 class="panel-title">我嘅興趣</h3>
+        <div class="chip-grid static" id="me-interests"></div>
+      </div>
+      <div class="panel hidden" id="upgrade-panel">
+        <h3 class="panel-title">升級做創作者</h3>
+        <p class="panel-note">揀一個領域並同意 60/40 合作協議，即刻開通創作者後台同開播功能。</p>
+        <div class="chip-grid" id="upgrade-area-chips"></div>
+        <label class="check-row">
+          <input type="checkbox" id="upgrade-agree">
+          <span>我同意《創作者合作協議》（平台 60／創作者 40，真人內容原則）</span>
+        </label>
+        <p class="auth-error" id="upgrade-error"></p>
+        <button class="btn-primary" id="btn-upgrade">升級做創作者</button>
+      </div>
+      <div class="panel">
+        <h3 class="panel-title">帳戶</h3>
+        <button class="btn-ghost" id="btn-reset-demo">重設示範數據</button>
+        <button class="btn-ghost danger" id="btn-logout-2">登出</button>
+      </div>
+    </section>
+
+    <!-- 直播間 -->
+    <section class="view hidden" id="view-room">
+      <button class="btn-ghost" id="btn-room-back">← 返回</button>
+      <div class="room-stage" id="room-stage">
+        <div class="room-live-badge">LIVE</div>
+        <div class="room-stage-center">
+          <div class="avatar avatar-xl" id="room-avatar">?</div>
+          <div class="room-stage-name" id="room-creator-name">—</div>
+          <div class="room-stage-note">真人直播中 · 主播親自出鏡</div>
+        </div>
+        <div class="room-stage-stats">
+          <span id="room-followers">追蹤 0</span>
+          <span id="room-tips">打賞 0 F</span>
+        </div>
+      </div>
+      <div class="room-info">
+        <div class="room-info-main">
+          <h1 class="room-title" id="room-title">—</h1>
+          <div class="room-creator-row">
+            <div class="avatar avatar-sm" id="room-avatar-sm">?</div>
+            <span id="room-creator-name-2">—</span>
+            <span class="verified-badge">✓ 真人創作者</span>
+            <button class="btn-follow" id="room-follow-btn">追蹤</button>
+          </div>
+          <div class="room-chat" id="room-chat"></div>
+        </div>
+        <div class="room-tip-panel">
+          <h3 class="panel-title">即時打賞</h3>
+          <p class="panel-note">你嘅結餘：<strong id="room-balance">0</strong> F COIN</p>
+          <div class="tip-grid">
+            <button class="tip-btn" data-tip="10">10 F</button>
+            <button class="tip-btn" data-tip="50">50 F</button>
+            <button class="tip-btn" data-tip="100">100 F</button>
+            <button class="tip-btn" data-tip="500">500 F</button>
+          </div>
+          <div class="tip-custom">
+            <input id="tip-custom-input" class="text-input" type="number" min="1" placeholder="自訂金額">
+            <button class="btn-primary" id="btn-tip-custom">打賞</button>
+          </div>
+          <p class="auth-error" id="tip-error"></p>
+          <button class="btn-ghost btn-block" id="btn-room-buy">唔夠幣？去買 F COIN</button>
+          <div class="tip-history">
+            <h4>呢場打賞紀錄</h4>
+            <div id="room-tip-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
