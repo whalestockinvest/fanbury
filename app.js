@@ -210,7 +210,7 @@ function finishSignup(){
   if(state.user.role==='creator'){ state.myTipsReceived = 3200; state.myLiveCount = 6; }
   saveState();
   enterApp();
-  toast('歡迎嚟到 Fanbury，'+state.user.name+'！');
+  toast('歡迎嚟到 Briorz，'+state.user.name+'！');
 }
 function logout(){
   state.user = null; saveState();
@@ -494,7 +494,7 @@ function generateAiPlan(){
     + '<div class="ai-block"><h4>7 日計劃</h4><table><tr><th style="width:70px">日子</th><th style="width:110px">重點</th><th>做咩</th></tr>'
     + planRows.map(function(r,i){ return '<tr><td>'+days[i]+'</td><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'; }).join('')
     + '</table></div>'
-    + '<div class="ai-block"><p style="color:var(--text-faint);font-size:12.5px">以上由 Fanbury 後台 AI 助手按你嘅真實數據即時生成 — AI 只做後台分析，台上內容永遠由你本人創作。</p></div>';
+    + '<div class="ai-block"><p style="color:var(--text-faint);font-size:12.5px">以上由 Briorz 後台 AI 助手按你嘅真實數據即時生成 — AI 只做後台分析，台上內容永遠由你本人創作。</p></div>';
   $('#ai-output').innerHTML = html;
 }
 
@@ -522,7 +522,7 @@ function upgradeToCreator(){
   saveState();
   $('#nav-studio').classList.remove('hidden');
   renderSidebarUser(); renderMe();
-  toast('恭喜！你已經係 Fanbury 創作者，去後台開你第一場直播啦 🎬');
+  toast('恭喜！你已經係 Briorz 創作者，去後台開你第一場直播啦 🎬');
 }
 
 /* ---------------- 搜尋 ---------------- */
