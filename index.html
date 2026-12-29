@@ -10,7 +10,7 @@
 </head>
 <body>
 
-<!-- ============ 註冊／登入（未登入時顯示） ============ -->
+<!-- ============ 註冊／登入（彈出覆蓋層，需要登入時先顯示） ============ -->
 <div id="auth-screen" class="auth-screen hidden">
   <div class="auth-hero">
     <div class="auth-logo"><img class="brand-full" src="logo-full.png" alt="Briorz"></div>
@@ -24,6 +24,7 @@
   </div>
 
   <div class="auth-card">
+    <button class="auth-close" id="auth-close" aria-label="關閉">✕</button>
     <!-- 步驟 0：入口 -->
     <div class="auth-step" id="auth-step-0">
       <h2>登入／註冊</h2>
@@ -109,7 +110,7 @@
   </div>
 </div>
 
-<!-- ============ 主程式（登入後顯示） ============ -->
+<!-- ============ 主程式（訪客同登入用戶共用外殼） ============ -->
 <div id="app" class="app hidden">
   <!-- 左側欄（App Store 式） -->
   <aside class="sidebar">
@@ -127,7 +128,7 @@
       <button class="nav-item hidden" data-nav="studio" id="nav-studio"><span class="nav-ico ico-studio"></span>創作者後台</button>
       <button class="nav-item" data-nav="me"><span class="nav-ico ico-me"></span>我的</button>
     </nav>
-    <div class="side-user">
+    <div class="side-user" id="side-user">
       <div class="side-coin">
         <span class="coin-ico">F</span>
         <span id="side-coin-balance">0</span> F COIN
@@ -142,28 +143,37 @@
         <button class="btn-logout" id="btn-logout" title="登出">⎋</button>
       </div>
     </div>
+    <div class="side-user side-guest hidden" id="side-guest">
+      <p class="guest-note">而家係訪客瀏覽模式 — 內容任睇。登入後可以追蹤創作者、買 F COIN 打賞同開直播。</p>
+      <button class="btn-primary btn-block" id="btn-guest-login">登入</button>
+      <button class="btn-ghost btn-block" id="btn-guest-register">註冊</button>
+    </div>
   </aside>
 
   <!-- 主區 -->
   <main class="main" id="main">
-    <!-- 發現 -->
+    <!-- 發現（YouTube 式：類別 chips＋內容流行先） -->
     <section class="view" id="view-discover">
-      <div class="hero">
-        <div class="hero-inner">
+      <div class="home-head">
+        <div class="home-head-text">
           <div class="hero-kicker">真人創作者平台 · 台上 100% 真人</div>
-          <h1 class="hero-title">今晚上台嘅，都係真人。</h1>
-          <div class="hero-search">
-            <span class="search-ico">⌕</span>
-            <input id="hero-search-input" type="text" placeholder="搜尋創作者、直播、類別…">
-          </div>
+          <h1 class="home-title">今晚上台嘅，都係真人。</h1>
+        </div>
+        <div class="hero-search home-search">
+          <span class="search-ico">⌕</span>
+          <input id="hero-search-input" type="text" placeholder="搜尋創作者、直播、類別…">
         </div>
       </div>
 
-      <h2 class="section-title">類別</h2>
-      <div class="category-grid" id="home-categories"></div>
+      <div class="chip-bar" id="home-chips"></div>
+
+      <div class="live-grid feed-grid" id="home-feed"></div>
 
       <h2 class="section-title">編輯精選創作者</h2>
       <div class="creator-rows" id="home-creators"></div>
+
+      <h2 class="section-title">類別</h2>
+      <div class="category-grid" id="home-categories"></div>
 
       <h2 class="section-title">現正直播</h2>
       <div class="live-grid" id="home-live"></div>
@@ -279,11 +289,11 @@
     <section class="view hidden" id="view-room">
       <button class="btn-ghost" id="btn-room-back">← 返回</button>
       <div class="room-stage" id="room-stage">
-        <div class="room-live-badge">LIVE</div>
+        <div class="room-live-badge" id="room-live-badge">LIVE</div>
         <div class="room-stage-center">
           <div class="avatar avatar-xl" id="room-avatar">?</div>
           <div class="room-stage-name" id="room-creator-name">—</div>
-          <div class="room-stage-note">真人直播中 · 主播親自出鏡</div>
+          <div class="room-stage-note" id="room-stage-note">真人直播中 · 主播親自出鏡</div>
         </div>
         <div class="room-stage-stats">
           <span id="room-followers">追蹤 0</span>

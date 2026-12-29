@@ -54,6 +54,21 @@ var COIN_PACKS = [
 ];
 var COIN_HKD_RATE = 0.08; /* 100 F COIN = HK$8 → 每幣約 HK$0.08，用嚟計創作者收入 */
 
+/* 影片目錄（示範內容種子，同 CREATORS 一樣係平台內容數據；首頁內容流用，直播＋影片混排） */
+var VIDEOS = [
+  { id:'v-whale-1',  creatorId:'c-whale',  title:'波浪理論入門：點樣數浪先唔會數錯？', duration:'18:24' },
+  { id:'v-chef-1',   creatorId:'c-chef',   title:'三杯雞點煮先入味？阿邦師傅全程示範', duration:'12:07' },
+  { id:'v-kelvin-1', creatorId:'c-kelvin', title:'五款 AI 工具實測：邊款真係幫到手？', duration:'15:42' },
+  { id:'v-sasa-1',   creatorId:'c-sasa',   title:'日常妝全流程：由素顏到出門妝', duration:'21:15' },
+  { id:'v-prof-1',   creatorId:'c-prof',   title:'通脹點解會食咗你嘅人工？經濟學 101', duration:'16:30' },
+  { id:'v-ink-1',    creatorId:'c-ink',    title:'一幅插畫嘅誕生：由草稿到上色全紀錄', duration:'24:03' },
+  { id:'v-aki-1',    creatorId:'c-aki',    title:'上集精華：Boss 戰三次過關全紀錄', duration:'09:48' },
+  { id:'v-miumiu-1', creatorId:'c-miumiu', title:'原創歌《夜行》錄音室幕後花絮', duration:'07:26' },
+  { id:'v-yuna-1',   creatorId:'c-yuna',   title:'大阪三日兩夜點玩最抵？行程全公開', duration:'19:37' },
+  { id:'v-moco-1',   creatorId:'c-moco',   title:'主子們嘅一週精華：瞓覺特輯', duration:'06:12' }
+];
+function videoById(id){ for(var i=0;i<VIDEOS.length;i++) if(VIDEOS[i].id===id) return VIDEOS[i]; return null; }
+
 /* 粉絲地區種子分佈（後台示範數據，會按創作者領域微調） */
 var FAN_GEO_SEED = [
   { region:'香港', pct:46 }, { region:'台灣', pct:24 }, { region:'新加坡', pct:11 },
@@ -209,30 +224,83 @@ function finishSignup(){
   };
   if(state.user.role==='creator'){ state.myTipsReceived = 3200; state.myLiveCount = 6; }
   saveState();
-  enterApp();
+  var act = pendingAction; pendingAction = null;
+  closeAuth();
+  $('#app').classList.remove('hidden');
+  renderSidebarUser();
+  $('#nav-studio').classList.toggle('hidden', state.user.role!=='creator');
+  renderAll();
+  /* 返去登入前嘅位置，再接住完成被截停嘅動作 */
+  if(currentView==='room' && currentRoomId){ goView('room'); renderRoom(currentRoomId); }
+  else{ goView(currentView || 'discover'); }
   toast('歡迎嚟到 Briorz，'+state.user.name+'！');
+  if(act) act();
 }
 function logout(){
   state.user = null; saveState();
-  $('#app').classList.add('hidden');
-  $('#auth-screen').classList.remove('hidden');
+  pendingAction = null;
+  closeAuth();
+  $('#app').classList.remove('hidden');
+  $('#nav-studio').classList.add('hidden');
+  renderSidebarUser();
+  renderAll();
+  goView('discover');
+  toast('已登出，而家係訪客瀏覽模式 — 內容照樣任睇');
+}
+
+/* ---------------- 登入閘（訪客模式） ----------------
+   訪客任睇內容；追蹤／買幣／打賞／開播／後台／錢包／升級先至要登入。
+   checkAuth 截停時記住原本動作（pendingAction），登入成功後接住做。 */
+function openAuth(){
+  var s = $('#auth-screen');
+  s.classList.remove('hidden');
+  s.classList.add('auth-overlay');
   showAuthStep(0);
+  document.body.style.overflow = 'hidden';
+}
+function closeAuth(){
+  var s = $('#auth-screen');
+  s.classList.add('hidden');
+  s.classList.remove('auth-overlay');
+  document.body.style.overflow = '';
+}
+function checkAuth(pending){
+  if(state.user) return true;
+  pendingAction = pending || null;
+  openAuth();
+  toast('登入或註冊後就可以繼續');
+  return false;
 }
 
 /* ---------------- 主畫面渲染 ---------------- */
 var currentView = 'discover';
 var currentRoomId = null;
+var currentVideo = null;      /* 喺直播間睇緊嘅影片（null＝睇直播） */
+var feedFilter = 'all';       /* 首頁內容流篩選：all／live／類別 id */
+var pendingAction = null;     /* 訪客被登入閘截停嘅動作，登入成功後接住做 */
 
 function enterApp(){
-  $('#auth-screen').classList.add('hidden');
+  closeAuth();
   $('#app').classList.remove('hidden');
   renderSidebarUser();
   $('#nav-studio').classList.toggle('hidden', !(state.user && state.user.role==='creator'));
   renderAll();
   goView('discover');
 }
+/* 訪客入口：唔使登入，直接入主程式外殼睇內容 */
+function enterGuest(){
+  closeAuth();
+  $('#app').classList.remove('hidden');
+  $('#nav-studio').classList.add('hidden');
+  renderSidebarUser();
+  renderAll();
+  goView('discover');
+}
 function renderSidebarUser(){
-  if(!state.user) return;
+  var guest = !state.user;
+  $('#side-guest').classList.toggle('hidden', !guest);
+  $('#side-user').classList.toggle('hidden', guest);
+  if(guest) return;
   $('#side-coin-balance').textContent = fmt(state.coins);
   $('#side-avatar').textContent = state.user.name.charAt(0);
   $('#side-avatar').setAttribute('style', avatarStyle(215));
@@ -276,12 +344,68 @@ function creatorRowHTML(c){
     + '<button class="btn-follow'+(fol?' following':'')+'" data-follow="'+c.id+'">'+(fol?'已追蹤':'追蹤')+'</button>'
     + '</div>';
 }
+function videoCardHTML(v){
+  var c = creatorById(v.creatorId); if(!c) return '';
+  return '<button class="live-card" data-open-video="'+v.id+'">'
+    + '<div class="live-thumb" style="background:linear-gradient(130deg,hsl('+c.hue+',50%,30%),hsl('+((c.hue+60)%360)+',55%,16%))">'
+    + '<div class="live-thumb-emoji">'+c.emoji+'</div>'
+    + '<span class="badge-video">▶ 影片</span>'
+    + '<span class="thumb-duration">'+v.duration+'</span>'
+    + '<div class="thumb-stats"><span>♥ 追蹤 '+fmt(followersOf(c))+'</span><span>打賞 '+fmt(tipsOf(c))+' F</span></div>'
+    + '</div>'
+    + '<div class="live-meta"><div class="live-title">'+esc(v.title)+'</div>'
+    + '<div class="live-creator"><span>'+esc(c.name)+'</span><span class="verified-badge">✓ 真人</span><span>· '+catById(c.area).name+' · '+esc(c.region)+'</span></div></div>'
+    + '</button>';
+}
+/* 首頁內容流：直播＋影片混排（直播行先，其後影片穿插） */
+function feedItems(){
+  var live = CREATORS.filter(function(c){ return c.live; }).map(function(c){ return { type:'live', creator:c }; });
+  var vids = VIDEOS.map(function(v){ return { type:'video', creator:creatorById(v.creatorId), video:v }; })
+    .filter(function(it){ return !!it.creator; });
+  var items = [], li = 0, vi = 0;
+  while(li < live.length || vi < vids.length){
+    if(li < live.length) items.push(live[li++]);
+    if(vi < vids.length) items.push(vids[vi++]);
+    if(vi < vids.length) items.push(vids[vi++]);
+  }
+  if(feedFilter==='live') return items.filter(function(it){ return it.type==='live'; });
+  if(feedFilter!=='all') return items.filter(function(it){ return it.creator.area===feedFilter; });
+  return items;
+}
+function renderChips(){
+  var html = '<button class="chip'+(feedFilter==='all'?' selected':'')+'" data-filter="all">全部</button>'
+    + '<button class="chip'+(feedFilter==='live'?' selected':'')+'" data-filter="live">直播</button>'
+    + CATEGORIES.map(function(c){
+        return '<button class="chip'+(feedFilter===c.id?' selected':'')+'" data-filter="'+c.id+'">'+c.icon+' '+c.name+'</button>';
+      }).join('');
+  $('#home-chips').innerHTML = html;
+  $all('#home-chips .chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      feedFilter = b.getAttribute('data-filter');
+      renderChips(); renderFeed();
+    });
+  });
+}
+function renderFeed(){
+  var items = feedItems();
+  $('#home-feed').innerHTML = items.length
+    ? items.map(function(it){ return it.type==='live' ? liveCardHTML(it.creator) : videoCardHTML(it.video); }).join('')
+    : '<p class="empty-note">呢個類別暫時未有內容 — 試下其他類別啦。</p>';
+  bindDynamic($('#home-feed'));
+}
+function openVideo(videoId){
+  var v = videoById(videoId); if(!v) return;
+  openRoom(v.creatorId, v);
+}
 function bindDynamic(container){
   container.querySelectorAll('[data-follow]').forEach(function(b){
     b.addEventListener('click', function(){ toggleFollow(b.getAttribute('data-follow')); });
   });
   container.querySelectorAll('[data-open-room]').forEach(function(b){
     b.addEventListener('click', function(){ openRoom(b.getAttribute('data-open-room')); });
+  });
+  container.querySelectorAll('[data-open-video]').forEach(function(b){
+    b.addEventListener('click', function(){ openVideo(b.getAttribute('data-open-video')); });
   });
 }
 function renderAll(){
@@ -306,6 +430,9 @@ function renderAll(){
   bindDynamic($('#home-live'));
   $('#live-all').innerHTML = live.map(liveCardHTML).join('');
   bindDynamic($('#live-all'));
+
+  renderChips();
+  renderFeed();
 }
 function openCategory(catId){
   var cat = catById(catId);
@@ -326,6 +453,7 @@ function renderFollowing(){
   bindDynamic($('#following-list'));
 }
 function toggleFollow(id){
+  if(!checkAuth(function(){ toggleFollow(id); })) return;
   var i = state.following.indexOf(id);
   if(i>=0){ state.following.splice(i,1); toast('已取消追蹤 '+creatorById(id).name); }
   else{ state.following.push(id); toast('已追蹤 '+creatorById(id).name+' ✓'); }
@@ -362,6 +490,7 @@ function addTx(type, label, amount){
   state.transactions.push({ id:'tx'+Date.now()+Math.floor(Math.random()*999), ts:Date.now(), type:type, label:label, amount:amount });
 }
 function buyPack(pack){
+  if(!checkAuth(function(){ goView('wallet'); buyPack(pack); })) return;
   state.coins += pack.coins;
   addTx('buy', '購買 F COIN（HK$'+pack.hkd+'）', pack.coins);
   saveState(); renderWallet(); renderSidebarUser();
@@ -369,8 +498,9 @@ function buyPack(pack){
 }
 
 /* ---------------- 直播間 ---------------- */
-function openRoom(id){
+function openRoom(id, video){
   currentRoomId = id;
+  currentVideo = video || null;
   goView('room');
   renderRoom(id);
 }
@@ -383,7 +513,15 @@ function renderRoom(id){
   $('#room-avatar-sm').setAttribute('style', avatarStyle(c.hue));
   $('#room-creator-name').textContent = c.name;
   $('#room-creator-name-2').textContent = c.name;
-  $('#room-title').textContent = c.liveTitle || '直播中';
+  if(currentVideo){
+    $('#room-title').textContent = currentVideo.title;
+    $('#room-live-badge').classList.add('hidden');
+    $('#room-stage-note').textContent = '影片播放 · 真人創作';
+  }else{
+    $('#room-title').textContent = c.liveTitle || '直播中';
+    $('#room-live-badge').classList.remove('hidden');
+    $('#room-stage-note').textContent = '真人直播中 · 主播親自出鏡';
+  }
   $('#room-followers').textContent = '追蹤 ' + fmt(followersOf(c));
   $('#room-tips').textContent = '打賞 ' + fmt(tipsOf(c)) + ' F';
   $('#room-balance').textContent = fmt(state.coins);
@@ -394,7 +532,7 @@ function renderRoom(id){
   fb.onclick = function(){ toggleFollow(id); };
   $('#room-chat').innerHTML = CHAT_SEED.map(function(m){
     return '<div class="chat-line"><strong>'+esc(m.user)+'：</strong>'+esc(m.text)+'</div>';
-  }).join('') + '<div class="chat-line"><strong>系統：</strong>歡迎嚟到 '+esc(c.name)+' 嘅直播間 — 真人主播，AI 唔會上台。</div>';
+  }).join('') + '<div class="chat-line"><strong>系統：</strong>歡迎嚟到 '+esc(c.name)+' 嘅'+(currentVideo ? '專頁' : '直播間')+' — 真人創作，AI 唔會上台。</div>';
   renderRoomTips(id);
 }
 function renderRoomTips(id){
@@ -404,6 +542,7 @@ function renderRoomTips(id){
   }).join('') : '<p class="empty-note">你仲未喺呢場打賞過。</p>';
 }
 function sendTip(amount){
+  if(!checkAuth(function(){ sendTip(amount); })) return;
   var c = creatorById(currentRoomId); if(!c) return;
   amount = Math.floor(Number(amount));
   if(!amount || amount<=0){ $('#tip-error').textContent = '請輸入有效打賞金額。'; return; }
@@ -442,6 +581,7 @@ function renderStudio(){
   $('#btn-toggle-live').textContent = state.myLive.on ? '結束直播' : '開始直播';
 }
 function toggleMyLive(){
+  if(!checkAuth(null)) return;
   if(state.myLive.on){
     state.myLive.on = false; state.myLive.title = '';
     toast('直播已結束，辛苦晒！');
@@ -514,6 +654,7 @@ function renderMe(){
   }
 }
 function upgradeToCreator(){
+  if(!checkAuth(null)) return;
   if(upgradeAreaSel.length===0){ $('#upgrade-error').textContent = '請揀一個內容領域。'; return; }
   if(!$('#upgrade-agree').checked){ $('#upgrade-error').textContent = '必須同意合作協議先可以升級。'; return; }
   state.user.role = 'creator';
@@ -549,13 +690,30 @@ function doSearch(q){
 document.addEventListener('DOMContentLoaded', function(){
   initAuth();
   $all('#side-nav .nav-item').forEach(function(b){
-    b.addEventListener('click', function(){ goView(b.getAttribute('data-nav')); });
+    b.addEventListener('click', function(){
+      var nav = b.getAttribute('data-nav');
+      /* 訪客：追蹤中／錢包／我的／後台要登入先入得 */
+      if(!state.user && (nav==='wallet' || nav==='following' || nav==='me' || nav==='studio')){
+        checkAuth(function(){ goView(nav); });
+        return;
+      }
+      goView(nav);
+    });
   });
   $('#btn-logout').addEventListener('click', logout);
   $('#btn-logout-2').addEventListener('click', logout);
+  $('#btn-guest-login').addEventListener('click', function(){ openAuth(); });
+  $('#btn-guest-register').addEventListener('click', function(){ openAuth(); });
+  $('#auth-close').addEventListener('click', function(){ pendingAction = null; closeAuth(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key==='Escape' && !state.user && !$('#auth-screen').classList.contains('hidden')){ pendingAction = null; closeAuth(); }
+  });
   $('#btn-side-buy').addEventListener('click', function(){ goView('wallet'); });
   $('#btn-room-back').addEventListener('click', function(){ goView('live'); });
-  $('#btn-room-buy').addEventListener('click', function(){ goView('wallet'); });
+  $('#btn-room-buy').addEventListener('click', function(){
+    if(!checkAuth(function(){ goView('wallet'); })) return;
+    goView('wallet');
+  });
   $all('.tip-btn').forEach(function(b){
     b.addEventListener('click', function(){ sendTip(Number(b.getAttribute('data-tip'))); });
   });
@@ -577,5 +735,5 @@ document.addEventListener('DOMContentLoaded', function(){
   bindSearch($('#hero-search-input'));
 
   if(state.user){ enterApp(); }
-  else{ $('#auth-screen').classList.remove('hidden'); showAuthStep(0); }
+  else{ enterGuest(); }
 });

@@ -101,10 +101,19 @@ input{font-family:inherit}
   display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none;
 }
 .auth-card{
-  align-self:center;justify-self:center;width:min(480px,92%);
+  align-self:center;justify-self:center;width:min(480px,92%);position:relative;
   background:var(--bg-panel);border:1px solid var(--border);border-radius:20px;
   padding:34px 32px;margin:40px 24px 40px 0;max-height:calc(100vh - 80px);overflow-y:auto;
 }
+/* 登入／註冊改做覆蓋層：訪客㩒到需要登入嘅動作先彈出，唔再做入口牆 */
+.auth-screen.auth-overlay{position:fixed;inset:0;z-index:120;overflow-y:auto;background:var(--bg)}
+.auth-close{
+  display:none;position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;
+  background:var(--bg-panel-2);border:1px solid var(--border);color:var(--text-dim);
+  font-size:15px;align-items:center;justify-content:center;z-index:2;
+}
+.auth-close:hover{color:#fff}
+.auth-overlay .auth-close{display:flex}
 .auth-card h2{font-size:24px;font-weight:700;margin-bottom:6px}
 .auth-hint{color:var(--text-dim);font-size:14px;line-height:1.6;margin-bottom:10px}
 .btn-social{
@@ -175,6 +184,8 @@ input{font-family:inherit}
 .ico-studio{background:linear-gradient(135deg,#2ee6a8,#0aa87a)}
 .ico-me{background:linear-gradient(135deg,#8e8e99,#5c5c66)}
 .side-user{margin-top:auto;border-top:1px solid #33343f;padding-top:14px}
+.side-guest{display:flex;flex-direction:column;gap:10px}
+.guest-note{font-size:13px;color:var(--text-dim);line-height:1.55;padding:0 4px}
 .side-coin{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:0 4px 12px}
 .coin-ico{
   width:22px;height:22px;border-radius:50%;background:var(--gold);color:#231a00;
@@ -209,6 +220,26 @@ input{font-family:inherit}
 }
 .hero-search input{background:none;border:none;outline:none;color:#fff;font-size:16px;width:100%}
 .hero-search input::placeholder{color:#a7a7b3}
+/* 首頁頭（YouTube 式緊湊版：標題＋搜尋一行，內容行先） */
+.home-head{display:flex;align-items:flex-end;justify-content:space-between;gap:26px;flex-wrap:wrap;padding:28px 0 4px}
+.home-title{font-size:34px;font-weight:800;letter-spacing:-.8px;margin-top:10px}
+.home-search{max-width:430px;flex:1 1 280px;margin:0}
+/* 類別 chips 列（黏頂，橫向捲動） */
+.chip-bar{
+  position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;
+  padding:14px 0 12px;background:var(--bg);scrollbar-width:none;
+}
+.chip-bar::-webkit-scrollbar{display:none}
+.chip-bar .chip{flex:none}
+.feed-grid{margin-top:8px}
+.badge-video{
+  position:absolute;top:10px;left:10px;z-index:2;background:rgba(10,10,16,.72);color:#fff;
+  font-size:11px;font-weight:700;letter-spacing:.5px;padding:4px 9px;border-radius:6px;
+}
+.thumb-duration{
+  position:absolute;right:10px;bottom:10px;z-index:2;background:rgba(0,0,0,.75);color:#fff;
+  font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;
+}
 .section-title{font-size:26px;font-weight:800;letter-spacing:-.4px;margin:38px 0 16px}
 .page-title{font-size:36px;font-weight:800;letter-spacing:-.6px;margin:34px 0 8px}
 .page-sub{color:var(--text-dim);font-size:14.5px;line-height:1.6;max-width:640px}
@@ -377,6 +408,8 @@ input{font-family:inherit}
   .nav-item{font-size:0;gap:0}
   .side-profile-text,.btn-logout{display:none}
   .side-coin{flex-direction:column;font-size:11px;text-align:center}
+  .side-guest .guest-note{display:none}
+  .side-guest .btn-primary,.side-guest .btn-ghost{padding:8px 4px;font-size:11px}
   .main{padding:0 18px 50px}
   .hero{margin:18px -18px 4px;padding:38px 18px 34px}
   .hero-title{font-size:31px}
